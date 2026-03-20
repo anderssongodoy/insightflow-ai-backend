@@ -10,6 +10,7 @@ from app.domain.models.analysis import (
     StockAlert,
 )
 from app.domain.models.health import HealthStatus
+from app.domain.models.sales import SaleRecord
 
 __all__ = [
     "AIInsights",
@@ -18,6 +19,7 @@ __all__ = [
     "DiscountImpactPoint",
     "HealthStatus",
     "MonthlyGrowthPoint",
+    "SaleRecord",
     "SalesMetrics",
     "StockAlert",
 ]
