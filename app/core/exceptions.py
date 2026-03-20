@@ -26,6 +26,16 @@ class InvalidInputError(AppError):
         super().__init__(code="INVALID_INPUT", message=message, status_code=400, detail=detail)
 
 
+class InvalidSchemaError(AppError):
+    def __init__(self, detail: str) -> None:
+        super().__init__(
+            code="INVALID_SCHEMA",
+            message="El archivo no contiene las columnas requeridas",
+            status_code=422,
+            detail=detail,
+        )
+
+
 class FileValidationError(AppError):
     def __init__(self, message: str, detail: str | None = None) -> None:
         super().__init__(code="FILE_VALIDATION_ERROR", message=message, status_code=422, detail=detail)

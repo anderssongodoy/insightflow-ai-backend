@@ -1,18 +1,21 @@
 from __future__ import annotations
 
 import logging
-import unicodedata
 from io import BytesIO
 
 import pandas as pd
 
-from app.core.exceptions import FileValidationError, InvalidInputError
+from app.core.exceptions import FileValidationError
 from app.domain.models.sales import SaleRecord
+from app.infrastructure.processing.sales_excel_schema_validator import SalesExcelSchemaValidator
 
 logger = logging.getLogger(__name__)
 
 
 class PandasExcelProcessor:
+    def __init__(self, schema_validator: SalesExcelSchemaValidator | None = None) -> None:
+        self._schema_validator = schema_validator or SalesExcelSchemaValidator()
+
     REQUIRED_COLUMNS = {
         "fecha": "date",
         "region": "region",
@@ -41,9 +44,6 @@ class PandasExcelProcessor:
     }
 
     def extract_sales_records(self, file_bytes: bytes, filename: str) -> list[SaleRecord]:
-        if not filename.lower().endswith((".xlsx", ".xls")):
-            raise InvalidInputError("El archivo debe estar en formato Excel (.xlsx o .xls).")
-
         try:
             dataframe = pd.read_excel(BytesIO(file_bytes))
         except Exception as exc:
@@ -54,14 +54,7 @@ class PandasExcelProcessor:
             raise FileValidationError("El archivo Excel no contiene datos.")
 
         dataframe = dataframe.dropna(how="all")
-        normalized_columns = {column: self._normalize_column_name(column) for column in dataframe.columns}
-        dataframe = dataframe.rename(columns=normalized_columns)
-
-        missing_columns = [column for column in self.REQUIRED_COLUMNS if column not in dataframe.columns]
-        if missing_columns:
-            missing_list = ", ".join(sorted(missing_columns))
-            raise FileValidationError(f"Faltan columnas obligatorias en el archivo: {missing_list}.")
-
+        dataframe = self._schema_validator.validate(dataframe=dataframe)
         dataframe = dataframe[list(self.REQUIRED_COLUMNS.keys())].rename(columns=self.REQUIRED_COLUMNS)
         dataframe["date"] = pd.to_datetime(dataframe["date"], errors="coerce")
 
@@ -109,8 +102,3 @@ class PandasExcelProcessor:
         if not records:
             raise FileValidationError("No se pudieron construir registros de ventas validos.")
         return records
-
-    def _normalize_column_name(self, column_name: object) -> str:
-        normalized = unicodedata.normalize("NFKD", str(column_name)).encode("ascii", "ignore").decode("ascii")
-        normalized = normalized.strip().lower().replace(" ", "_")
-        return normalized
