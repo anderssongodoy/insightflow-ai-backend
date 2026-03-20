@@ -1,13 +1,24 @@
 from __future__ import annotations
 
+from fastapi import HTTPException
 
-class AppError(Exception):
+
+class AppError(HTTPException):
     def __init__(self, code: str, message: str, status_code: int, detail: str | None = None) -> None:
-        super().__init__(message)
+        super().__init__(status_code=status_code, detail=message)
         self.code = code
         self.message = message
         self.status_code = status_code
         self.detail = detail
+
+
+class InvalidFileTypeError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="INVALID_FILE_TYPE",
+            message="El archivo debe ser un Excel valido (.xlsx o .xls)",
+            status_code=400,
+        )
 
 
 class InvalidInputError(AppError):

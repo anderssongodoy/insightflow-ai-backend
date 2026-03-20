@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from app.application.services import UploadedFileValidator
 from app.application.use_cases import CheckHealthUseCase, ProcessSalesUploadUseCase
 from app.core.config import Settings, get_settings
 from app.domain.services import RetailMetricsCalculator
@@ -30,6 +31,11 @@ def get_excel_processor() -> PandasExcelProcessor:
 
 
 @lru_cache
+def get_uploaded_file_validator() -> UploadedFileValidator:
+    return UploadedFileValidator()
+
+
+@lru_cache
 def get_metrics_calculator() -> RetailMetricsCalculator:
     return RetailMetricsCalculator()
 
@@ -51,6 +57,7 @@ def get_health_repository() -> SqlAlchemyHealthRepository:
 
 def get_process_sales_upload_use_case() -> ProcessSalesUploadUseCase:
     return ProcessSalesUploadUseCase(
+        uploaded_file_validator=get_uploaded_file_validator(),
         excel_processor=get_excel_processor(),
         metrics_calculator=get_metrics_calculator(),
         insight_generator=get_insight_generator(),
