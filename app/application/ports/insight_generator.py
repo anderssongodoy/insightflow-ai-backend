@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+from typing import Protocol
 
 from app.domain.models import AIInsights, SalesMetrics
 
 
-class InsightGeneratorPort(ABC):
-    @abstractmethod
+class InsightGeneratorPort(Protocol):
     def generate(self, metrics: SalesMetrics) -> AIInsights:
-        raise NotImplementedError
+        ...
