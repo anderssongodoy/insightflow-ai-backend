@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+
+class AppError(Exception):
+    def __init__(self, code: str, message: str, status_code: int, detail: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.status_code = status_code
+        self.detail = detail
+
+
+class InvalidInputError(AppError):
+    def __init__(self, message: str, detail: str | None = None) -> None:
+        super().__init__(code="INVALID_INPUT", message=message, status_code=400, detail=detail)
+
+
+class FileValidationError(AppError):
+    def __init__(self, message: str, detail: str | None = None) -> None:
+        super().__init__(code="FILE_VALIDATION_ERROR", message=message, status_code=422, detail=detail)
+
+
+class DatabaseError(AppError):
+    def __init__(self, message: str = "No se pudo completar la operacion sobre la base de datos.", detail: str | None = None) -> None:
+        super().__init__(code="DATABASE_ERROR", message=message, status_code=503, detail=detail)
+
+
+class OpenAIServiceError(AppError):
+    def __init__(self, message: str = "La generacion de insights con OpenAI fallo.", detail: str | None = None) -> None:
+        super().__init__(code="OPENAI_ERROR", message=message, status_code=502, detail=detail)

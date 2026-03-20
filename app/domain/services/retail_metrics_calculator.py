@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from app.core.exceptions import FileValidationError
 from app.domain.models import DiscountImpactPoint, MonthlyGrowthPoint, SalesMetrics, StockAlert
 from app.domain.models.sales import SaleRecord
 
@@ -11,7 +12,7 @@ class RetailMetricsCalculator:
 
     def calculate(self, records: list[SaleRecord]) -> SalesMetrics:
         if not records:
-            raise ValueError("No existen registros de ventas validos para procesar.")
+            raise FileValidationError("No existen registros de ventas validos para procesar.")
 
         total_sales = round(sum(record.sales for record in records), 2)
         total_margin = round(sum(record.margin for record in records), 2)
