@@ -1,15 +1,24 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.infrastructure.persistence import init_database
+from app.interfaces.api.dependencies import get_session_factory
+from app.interfaces.api.routes import health_router, upload_router
 
 
 configure_logging()
 settings = get_settings()
 
-app = FastAPI(title=settings.app_name)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_database(get_session_factory())
+    yield
 
 
-@app.get("/health")
-async def health() -> dict[str, object]:
-    return {"success": True, "data": {"status": "ok"}, "message": "Service available"}
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app.include_router(health_router)
+app.include_router(upload_router)
