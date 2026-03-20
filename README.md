@@ -81,6 +81,39 @@ Ventajas de usar una base relacional en este contexto:
 
 En este proyecto se persiste cada corrida en la tabla `analysis_runs`, guardando el nombre del archivo, timestamp y el payload estructurado del resultado.
 
+## Modelo de datos y tablas
+
+El modelo actual es deliberadamente simple: cada carga procesada genera una corrida de analisis persistida. Esto deja trazabilidad, auditoria basica y una base clara para futuras extensiones como usuarios, dashboards guardados o historico comparativo.
+
+### Tabla `analysis_runs`
+
+Tabla principal del sistema para registrar cada procesamiento de Excel.
+
+| Campo | Tipo | Descripcion |
+| --- | --- | --- |
+| `id` | `INTEGER` | Identificador autoincremental de la corrida |
+| `filename` | `VARCHAR(255)` | Nombre del archivo Excel recibido |
+| `result_payload` | `JSONB` | Resultado estructurado del analisis con metricas e insights |
+| `created_at` | `TIMESTAMP WITH TIME ZONE` | Fecha y hora de procesamiento |
+
+### Estructura funcional de `result_payload`
+
+El campo `result_payload` almacena:
+
+- `metrics`: ventas agregadas, margenes, crecimiento mensual, alertas de stock e impacto de descuentos
+- `insights`: resumen ejecutivo, insights clave y recomendaciones generadas por OpenAI
+
+### Justificacion del modelo relacional
+
+Aunque el resultado analitico final se guarda como `JSONB`, la base sigue siendo relacional porque:
+
+- la corrida de analisis es una entidad de negocio identificable y auditable
+- el sistema necesita integridad y trazabilidad temporal
+- PostgreSQL permite combinar columnas tipadas con `JSONB` sin perder consistencia
+- escalar a relaciones futuras como usuarios, organizaciones o dashboards compartidos es directo
+
+En otras palabras, PostgreSQL aporta estructura para el nucleo transaccional y flexibilidad para el payload analitico.
+
 ## Uso de IA en el sistema
 
 La IA no recibe el dataset completo. Solo consume metricas agregadas calculadas por el backend. Esta decision reduce costo, mejora privacidad y fuerza a que el analisis se centre en interpretacion de negocio en vez de describir filas.
@@ -219,7 +252,12 @@ curl -X POST "http://localhost:8000/upload" \
 
 `fecha, region, tienda, canal, categoria, producto, ventas, unidades, costo, cliente_tipo, campana, descuento, stock_disponible, mes, margen`
 
-La validacion de columnas es estricta. Si falta una columna o hay datos criticos invalidos, la API devuelve error claro sin usar datos dummy.
+La validacion es estricta en dos niveles:
+
+- tipo de archivo: solo se aceptan `.xlsx` y `.xls`
+- esquema: deben existir todas las columnas requeridas
+
+Si el archivo no cumple, la API corta el flujo antes de procesar y devuelve error claro sin usar datos dummy.
 
 ## Formato de respuestas
 
@@ -300,8 +338,21 @@ La validacion de columnas es estricta. Si falta una columna o hay datos criticos
 {
   "success": false,
   "error": {
-    "code": "FILE_VALIDATION_ERROR",
-    "message": "Faltan columnas obligatorias en el archivo: margen, region."
+    "code": "INVALID_SCHEMA",
+    "message": "El archivo no contiene las columnas requeridas",
+    "detail": "region, margen"
+  }
+}
+```
+
+### Error por tipo de archivo invalido
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_FILE_TYPE",
+    "message": "El archivo debe ser un Excel valido (.xlsx o .xls)"
   }
 }
 ```
