@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI
 
@@ -12,11 +13,16 @@ from app.interfaces.api.routes import health_router, upload_router
 
 configure_logging()
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_database(get_session_factory())
+    try:
+        init_database(get_session_factory())
+    except Exception:
+        logger.exception("Database initialization failed during startup")
+        raise
     yield
 
 
