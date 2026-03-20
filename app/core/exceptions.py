@@ -43,9 +43,9 @@ class FileValidationError(AppError):
 
 class DatabaseError(AppError):
     def __init__(self, message: str = "No se pudo completar la operacion sobre la base de datos.", detail: str | None = None) -> None:
-        super().__init__(code="DATABASE_ERROR", message=message, status_code=503, detail=detail)
+        super().__init__(code="DATABASE_ERROR", message=message, status_code=500, detail=detail)
 
 
 class OpenAIServiceError(AppError):
     def __init__(self, message: str = "La generacion de insights con OpenAI fallo.", detail: str | None = None) -> None:
-        super().__init__(code="OPENAI_ERROR", message=message, status_code=502, detail=detail)
+        super().__init__(code="OPENAI_ERROR", message=message, status_code=500, detail=detail)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -15,8 +15,25 @@ logger = logging.getLogger(__name__)
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-        logger.warning("Application error raised", extra={"code": exc.code, "detail": exc.detail})
+        log_method = logger.error if exc.status_code >= 500 else logger.warning
+        log_method(
+            "Application error raised",
+            extra={"code": exc.code, "status_code": exc.status_code, "detail": exc.detail},
+        )
         return JSONResponse(status_code=exc.status_code, content=error_response(exc))
+
+    @app.exception_handler(HTTPException)
+    async def handle_http_error(_: Request, exc: HTTPException) -> JSONResponse:
+        logger.warning(
+            "HTTP exception raised",
+            extra={"status_code": exc.status_code, "detail": exc.detail},
+        )
+        app_error = AppError(
+            code="HTTP_ERROR",
+            message=str(exc.detail),
+            status_code=exc.status_code,
+        )
+        return JSONResponse(status_code=app_error.status_code, content=error_response(app_error))
 
     @app.exception_handler(RequestValidationError)
     async def handle_request_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
