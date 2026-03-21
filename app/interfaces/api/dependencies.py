@@ -14,7 +14,7 @@ from app.infrastructure.persistence.repositories import (
     SqlAlchemyAnalysisRepository,
     SqlAlchemyHealthRepository,
 )
-from app.infrastructure.processing import PandasExcelProcessor
+from app.infrastructure.processing import DataFrameRowLimitValidator, PandasExcelProcessor
 
 
 @lru_cache
@@ -29,7 +29,9 @@ def get_session_factory():
 
 @lru_cache
 def get_excel_processor() -> PandasExcelProcessor:
-    return PandasExcelProcessor()
+    return PandasExcelProcessor(
+        row_limit_validator=DataFrameRowLimitValidator(max_rows=get_app_settings().max_upload_rows)
+    )
 
 
 @lru_cache

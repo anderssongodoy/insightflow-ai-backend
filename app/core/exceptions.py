@@ -44,6 +44,15 @@ class FileTooLargeError(AppError):
         )
 
 
+class TooManyRowsError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="TOO_MANY_ROWS",
+            message="El archivo excede el numero maximo de filas permitido",
+            status_code=422,
+        )
+
+
 class InvalidSchemaError(AppError):
     def __init__(self, detail: str) -> None:
         super().__init__(

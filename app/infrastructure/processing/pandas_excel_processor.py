@@ -7,14 +7,20 @@ import pandas as pd
 
 from app.core.exceptions import FileValidationError
 from app.domain.models.sales import SaleRecord
+from app.infrastructure.processing.dataframe_row_limit_validator import DataFrameRowLimitValidator
 from app.infrastructure.processing.sales_excel_schema_validator import SalesExcelSchemaValidator
 
 logger = logging.getLogger(__name__)
 
 
 class PandasExcelProcessor:
-    def __init__(self, schema_validator: SalesExcelSchemaValidator | None = None) -> None:
+    def __init__(
+        self,
+        schema_validator: SalesExcelSchemaValidator | None = None,
+        row_limit_validator: DataFrameRowLimitValidator | None = None,
+    ) -> None:
         self._schema_validator = schema_validator or SalesExcelSchemaValidator()
+        self._row_limit_validator = row_limit_validator
 
     REQUIRED_COLUMNS = {
         "fecha": "date",
@@ -54,6 +60,8 @@ class PandasExcelProcessor:
             raise FileValidationError("El archivo Excel no contiene datos.")
 
         dataframe = dataframe.dropna(how="all")
+        if self._row_limit_validator is not None:
+            self._row_limit_validator.validate(dataframe=dataframe)
         dataframe = self._schema_validator.validate(dataframe=dataframe)
         dataframe = dataframe[list(self.REQUIRED_COLUMNS.keys())].rename(columns=self.REQUIRED_COLUMNS)
         dataframe["date"] = pd.to_datetime(dataframe["date"], errors="coerce")
