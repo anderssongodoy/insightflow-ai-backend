@@ -65,6 +65,7 @@ class PandasExcelProcessor:
         dataframe = self._schema_validator.validate(dataframe=dataframe)
         dataframe = dataframe[list(self.REQUIRED_COLUMNS.keys())].rename(columns=self.REQUIRED_COLUMNS)
         dataframe["date"] = pd.to_datetime(dataframe["date"], errors="coerce")
+        dataframe["month"] = dataframe["date"].dt.strftime("%Y-%m")
 
         for column in self.TEXT_COLUMNS:
             dataframe[column] = dataframe[column].fillna("").astype(str).str.strip()

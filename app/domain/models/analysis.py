@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from datetime import datetime
 
+from app.domain.models.sales import SaleRecord
+
 
 @dataclass(frozen=True)
 class MonthlyGrowthPoint:
@@ -56,11 +58,13 @@ class AIInsights:
 class AnalysisResult:
     metrics: SalesMetrics
     insights: AIInsights
+    filterable_data: list[SaleRecord]
 
     def to_dict(self) -> dict[str, object]:
         return {
             "metrics": self.metrics.to_dict(),
             "insights": self.insights.to_dict(),
+            "filterable_data": [record.to_filterable_dict() for record in self.filterable_data],
         }
 
 

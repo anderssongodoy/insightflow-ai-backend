@@ -29,6 +29,6 @@ class ProcessSalesUploadUseCase:
         sales_records = self._excel_processor.extract_sales_records(file_bytes=file_bytes, filename=filename)
         metrics = self._metrics_calculator.calculate(records=sales_records)
         insights = self._insight_generator.generate(metrics=metrics)
-        result = AnalysisResult(metrics=metrics, insights=insights)
+        result = AnalysisResult(metrics=metrics, insights=insights, filterable_data=sales_records)
         self._analysis_repository.save(filename=filename, result=result)
         return result

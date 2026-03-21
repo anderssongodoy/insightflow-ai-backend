@@ -18,6 +18,7 @@ En retail, los equipos comerciales suelen tener datos de ventas dispersos en arc
 - Limpia datos tabulares basicos con `pandas`
 - Calcula metricas clave de negocio
 - Genera un resumen ejecutivo, insights no triviales y recomendaciones con OpenAI
+- Devuelve `filterable_data` con todas las filas procesadas para dashboards interactivos
 - Persiste cada analisis en PostgreSQL
 - Expone un endpoint `GET /health` para estado del servicio
 
@@ -147,6 +148,16 @@ El backend calcula, como minimo:
 - impacto de descuentos
 
 Nota: para alertas de stock bajo se usa un umbral operativo de `<= 10` unidades.
+
+## Modelo de respuesta para dashboards interactivos
+
+La respuesta de `POST /upload` es hibrida:
+
+- `metrics`: resumen listo para vista rapida
+- `insights`: lectura ejecutiva y recomendaciones
+- `filterable_data`: todas las filas procesadas, sin agrupar, para filtros dinamicos reales en frontend
+
+El frontend puede usar `filterable_data` para recalcular ventas por region, categoria, canal, margen y crecimiento mensual despues de aplicar filtros como `region`, `categoria` o `canal`.
 
 ## Estructura del proyecto
 
@@ -337,7 +348,26 @@ Si el archivo no cumple, la API corta el flujo antes de procesar y devuelve erro
         "Priorizar reposicion de SKUs criticos en tiendas y regiones con stock menor o igual a 10.",
         "Separar campanas de volumen y campanas de margen para medir su impacto real por canal."
       ]
-    }
+    },
+    "filterable_data": [
+      {
+        "fecha": "2026-02-18",
+        "region": "Lima",
+        "tienda": "Miraflores",
+        "canal": "Online",
+        "categoria": "Electro",
+        "producto": "Smart TV 50",
+        "ventas": 2499.9,
+        "unidades": 1.0,
+        "costo": 1850.0,
+        "cliente_tipo": "Frecuente",
+        "campaña": "Hot Sale",
+        "descuento": 10.0,
+        "stock_disponible": 4.0,
+        "mes": "2026-02",
+        "margen": 649.9
+      }
+    ]
   },
   "message": "Procesamiento exitoso"
 }
