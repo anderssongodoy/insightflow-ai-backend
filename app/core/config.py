@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     upload_rate_window_seconds: int = Field(alias="UPLOAD_RATE_WINDOW_SECONDS")
     max_upload_file_size_bytes: int = Field(alias="MAX_UPLOAD_FILE_SIZE_BYTES")
     max_upload_rows: int = Field(alias="MAX_UPLOAD_ROWS")
+    cors_allow_origins: str = Field(default="*", alias="CORS_ALLOW_ORIGINS")
+    cors_allow_methods: str = Field(default="*", alias="CORS_ALLOW_METHODS")
+    cors_allow_headers: str = Field(default="*", alias="CORS_ALLOW_HEADERS")
+    cors_allow_credentials: bool = Field(default=False, alias="CORS_ALLOW_CREDENTIALS")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -34,6 +38,22 @@ class Settings(BaseSettings):
             f"postgresql+psycopg2://{self.db_user}:{self.db_password}"
             f"@{self.db_host}:{self.db_port}/{self.db_name}"
         )
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return self._split_csv_setting(self.cors_allow_origins)
+
+    @property
+    def cors_methods_list(self) -> list[str]:
+        return self._split_csv_setting(self.cors_allow_methods)
+
+    @property
+    def cors_headers_list(self) -> list[str]:
+        return self._split_csv_setting(self.cors_allow_headers)
+
+    def _split_csv_setting(self, value: str) -> list[str]:
+        items = [item.strip() for item in value.split(",") if item.strip()]
+        return items or ["*"]
 
 
 @lru_cache

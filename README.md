@@ -89,12 +89,12 @@ El modelo actual es deliberadamente simple: cada carga procesada genera una corr
 
 Tabla principal del sistema para registrar cada procesamiento de Excel.
 
-| Campo | Tipo | Descripcion |
-| --- | --- | --- |
-| `id` | `INTEGER` | Identificador autoincremental de la corrida |
-| `filename` | `VARCHAR(255)` | Nombre del archivo Excel recibido |
-| `result_payload` | `JSONB` | Resultado estructurado del analisis con metricas e insights |
-| `created_at` | `TIMESTAMP WITH TIME ZONE` | Fecha y hora de procesamiento |
+| Campo              | Tipo                         | Descripcion                                                 |
+| ------------------ | ---------------------------- | ----------------------------------------------------------- |
+| `id`             | `INTEGER`                  | Identificador autoincremental de la corrida                 |
+| `filename`       | `VARCHAR(255)`             | Nombre del archivo Excel recibido                           |
+| `result_payload` | `JSONB`                    | Resultado estructurado del analisis con metricas e insights |
+| `created_at`     | `TIMESTAMP WITH TIME ZONE` | Fecha y hora de procesamiento                               |
 
 ### Estructura funcional de `result_payload`
 
@@ -199,6 +199,11 @@ UPLOAD_RATE_LIMIT=5
 UPLOAD_RATE_WINDOW_SECONDS=60
 MAX_UPLOAD_FILE_SIZE_BYTES=5242880
 MAX_UPLOAD_ROWS=1000
+
+CORS_ALLOW_ORIGINS=http://localhost:3000
+CORS_ALLOW_METHODS=*
+CORS_ALLOW_HEADERS=*
+CORS_ALLOW_CREDENTIALS=false
 ```
 
 ## Como correr el proyecto en local
@@ -392,7 +397,7 @@ El backend incorpora controles explicitos para evitar abuso del endpoint `/uploa
 - para evitar llamadas repetidas sobre las mismas metricas agregadas, se aplica una cache corta en memoria por payload analitico
 - si OpenAI falla en un cache miss, el sistema devuelve error claro y no usa fallback silencioso
 
-## Consideraciones de diseno
+## Consideraciones de diseño
 
 - No se usan fallbacks silenciosos
 - No se generan datos dummy cuando falla OpenAI, PostgreSQL o el procesamiento del archivo

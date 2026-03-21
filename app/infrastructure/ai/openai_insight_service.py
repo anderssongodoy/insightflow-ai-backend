@@ -32,7 +32,7 @@ class OpenAIInsightService:
         try:
             response = self._client.responses.create(
                 model=self._settings.openai_model,
-                reasoning={"effort": self._settings.openai_reasoning_effort},
+                #reasoning={"effort": self._settings.openai_reasoning_effort},
                 input=[
                     {"role": "developer", "content": prompt},
                     {

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from collections.abc import Deque
+from typing import Deque
 from threading import Lock
 from time import monotonic
 

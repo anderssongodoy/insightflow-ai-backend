@@ -8,7 +8,6 @@ from time import monotonic
 from app.application.ports import InsightGeneratorPort
 from app.domain.models import AIInsights, SalesMetrics
 
-
 class InsightGenerationController:
     def __init__(self, insight_generator: InsightGeneratorPort, cache_ttl_seconds: int) -> None:
         self._insight_generator = insight_generator
