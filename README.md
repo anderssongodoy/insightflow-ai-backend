@@ -193,6 +193,12 @@ DB_PASSWORD=postgres
 OPENAI_API_KEY=your_openai_api_key
 OPENAI_MODEL=gpt-5.4
 OPENAI_REASONING_EFFORT=medium
+OPENAI_INSIGHTS_CACHE_TTL_SECONDS=300
+
+UPLOAD_RATE_LIMIT=5
+UPLOAD_RATE_WINDOW_SECONDS=60
+MAX_UPLOAD_FILE_SIZE_BYTES=5242880
+MAX_UPLOAD_ROWS=1000
 ```
 
 ## Como correr el proyecto en local
@@ -356,6 +362,35 @@ Si el archivo no cumple, la API corta el flujo antes de procesar y devuelve erro
   }
 }
 ```
+
+## Seguridad y proteccion del sistema
+
+El backend incorpora controles explicitos para evitar abuso del endpoint `/upload` y reducir consumo innecesario de recursos costosos.
+
+### Rate limiting por IP
+
+- se limita `POST /upload` a `5` solicitudes por minuto por direccion IP
+- si una IP excede ese umbral, la API responde `RATE_LIMIT_EXCEEDED`
+- esto reduce abuso accidental o intencional del servicio
+
+### Validacion de tamano de archivo
+
+- el backend rechaza archivos mayores a `5 MB`
+- el corte ocurre antes de intentar leer el Excel o procesar el contenido
+- si el archivo excede el limite, la API responde `FILE_TOO_LARGE`
+
+### Limite de filas
+
+- el backend permite hasta `1000` filas utiles por archivo
+- si el dataset supera ese umbral, el flujo se corta antes de mapear registros de dominio
+- si se supera el limite, la API responde `TOO_MANY_ROWS`
+
+### Control del uso de OpenAI
+
+- OpenAI solo se ejecuta despues de pasar validacion de archivo, lectura del Excel, validacion de esquema y calculo de metricas
+- si una carga falla antes, nunca se invoca la API de OpenAI
+- para evitar llamadas repetidas sobre las mismas metricas agregadas, se aplica una cache corta en memoria por payload analitico
+- si OpenAI falla en un cache miss, el sistema devuelve error claro y no usa fallback silencioso
 
 ## Consideraciones de diseno
 
