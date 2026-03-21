@@ -35,6 +35,15 @@ class RateLimitExceededError(AppError):
         )
 
 
+class FileTooLargeError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="FILE_TOO_LARGE",
+            message="El archivo excede el tamano permitido",
+            status_code=413,
+        )
+
+
 class InvalidSchemaError(AppError):
     def __init__(self, detail: str) -> None:
         super().__init__(

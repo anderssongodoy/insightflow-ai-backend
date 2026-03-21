@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     openai_reasoning_effort: str = Field(alias="OPENAI_REASONING_EFFORT")
     upload_rate_limit: int = Field(alias="UPLOAD_RATE_LIMIT")
     upload_rate_window_seconds: int = Field(alias="UPLOAD_RATE_WINDOW_SECONDS")
+    max_upload_file_size_bytes: int = Field(alias="MAX_UPLOAD_FILE_SIZE_BYTES")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

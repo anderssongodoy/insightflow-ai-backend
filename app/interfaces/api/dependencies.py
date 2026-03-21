@@ -34,7 +34,7 @@ def get_excel_processor() -> PandasExcelProcessor:
 
 @lru_cache
 def get_uploaded_file_validator() -> UploadedFileValidator:
-    return UploadedFileValidator()
+    return UploadedFileValidator(max_file_size_bytes=get_app_settings().max_upload_file_size_bytes)
 
 
 @lru_cache
