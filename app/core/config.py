@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     openai_api_key: str = Field(alias="OPENAI_API_KEY")
     openai_model: str = Field(alias="OPENAI_MODEL")
     openai_reasoning_effort: str = Field(alias="OPENAI_REASONING_EFFORT")
+    upload_rate_limit: int = Field(alias="UPLOAD_RATE_LIMIT")
+    upload_rate_window_seconds: int = Field(alias="UPLOAD_RATE_WINDOW_SECONDS")
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

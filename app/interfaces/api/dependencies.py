@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from app.application.services import UploadedFileValidator
+from fastapi import Request
+
+from app.application.services import UploadRateLimiter, UploadedFileValidator
 from app.application.use_cases import CheckHealthUseCase, ProcessSalesUploadUseCase
 from app.core.config import Settings, get_settings
 from app.domain.services import RetailMetricsCalculator
@@ -36,6 +38,15 @@ def get_uploaded_file_validator() -> UploadedFileValidator:
 
 
 @lru_cache
+def get_upload_rate_limiter() -> UploadRateLimiter:
+    settings = get_app_settings()
+    return UploadRateLimiter(
+        max_requests=settings.upload_rate_limit,
+        window_seconds=settings.upload_rate_window_seconds,
+    )
+
+
+@lru_cache
 def get_metrics_calculator() -> RetailMetricsCalculator:
     return RetailMetricsCalculator()
 
@@ -57,6 +68,7 @@ def get_health_repository() -> SqlAlchemyHealthRepository:
 
 def get_process_sales_upload_use_case() -> ProcessSalesUploadUseCase:
     return ProcessSalesUploadUseCase(
+        upload_rate_limiter=get_upload_rate_limiter(),
         uploaded_file_validator=get_uploaded_file_validator(),
         excel_processor=get_excel_processor(),
         metrics_calculator=get_metrics_calculator(),
@@ -67,3 +79,9 @@ def get_process_sales_upload_use_case() -> ProcessSalesUploadUseCase:
 
 def get_check_health_use_case() -> CheckHealthUseCase:
     return CheckHealthUseCase(health_repository=get_health_repository())
+
+
+def get_client_ip(request: Request) -> str:
+    if request.client is None or not request.client.host:
+        return "unknown"
+    return request.client.host

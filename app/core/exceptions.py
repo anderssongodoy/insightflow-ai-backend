@@ -26,6 +26,15 @@ class InvalidInputError(AppError):
         super().__init__(code="INVALID_INPUT", message=message, status_code=400, detail=detail)
 
 
+class RateLimitExceededError(AppError):
+    def __init__(self) -> None:
+        super().__init__(
+            code="RATE_LIMIT_EXCEEDED",
+            message="Demasiadas solicitudes, intenta mas tarde",
+            status_code=429,
+        )
+
+
 class InvalidSchemaError(AppError):
     def __init__(self, detail: str) -> None:
         super().__init__(
