@@ -4,7 +4,7 @@ from functools import lru_cache
 
 from fastapi import Request
 
-from app.application.services import UploadRateLimiter, UploadedFileValidator
+from app.application.services import InsightGenerationController, UploadRateLimiter, UploadedFileValidator
 from app.application.use_cases import CheckHealthUseCase, ProcessSalesUploadUseCase
 from app.core.config import Settings, get_settings
 from app.domain.services import RetailMetricsCalculator
@@ -54,8 +54,11 @@ def get_metrics_calculator() -> RetailMetricsCalculator:
 
 
 @lru_cache
-def get_insight_generator() -> OpenAIInsightService:
-    return OpenAIInsightService(settings=get_app_settings())
+def get_insight_generator() -> InsightGenerationController:
+    return InsightGenerationController(
+        insight_generator=OpenAIInsightService(settings=get_app_settings()),
+        cache_ttl_seconds=get_app_settings().openai_insights_cache_ttl_seconds,
+    )
 
 
 @lru_cache

@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     openai_api_key: str = Field(alias="OPENAI_API_KEY")
     openai_model: str = Field(alias="OPENAI_MODEL")
     openai_reasoning_effort: str = Field(alias="OPENAI_REASONING_EFFORT")
+    openai_insights_cache_ttl_seconds: int = Field(alias="OPENAI_INSIGHTS_CACHE_TTL_SECONDS")
     upload_rate_limit: int = Field(alias="UPLOAD_RATE_LIMIT")
     upload_rate_window_seconds: int = Field(alias="UPLOAD_RATE_WINDOW_SECONDS")
     max_upload_file_size_bytes: int = Field(alias="MAX_UPLOAD_FILE_SIZE_BYTES")
