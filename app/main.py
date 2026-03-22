@@ -11,7 +11,6 @@ from app.interfaces.api.exception_handlers import register_exception_handlers
 from app.interfaces.api.dependencies import get_session_factory
 from app.interfaces.api.routes import health_router, upload_router
 
-
 configure_logging()
 settings = get_settings()
 logger = logging.getLogger(__name__)
